@@ -1,41 +1,47 @@
 name: Java CI with Maven
 
 on:
- push:
+  push:
     branches: [ "main" ]
- pull_request:
+  pull_request:
     branches: [ "main" ]
 
 jobs:
-   build:
-     runs-on: ubuntu-latest
-     
-     steps:
-	- name: Checkout repository  
-	  uses: actions/checkout@v4
+  build:
+    runs-on: ubuntu-latest
 
-	- name: Set up JDK
-	  uses: action/setup-java@v4
-	  with:
-	    java-version: '23'
-            distribution: 'temurin'
+    steps:
+      # 1. Checkout Code
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-        - name: Cache Maven package
-	  uses: action/cache@v4
-          with:
-	    path: ~/.m2
-	    key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-	    restore-keys:
-		${{ runner.os }}-m2
-        
-        - name: Build with Maven
-          run: mvn -B clean install
+      # 2. Setup JDK
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '23'
+          distribution: 'temurin'
 
-        - name: Run Tests
-          run: mvn test
-   
-        - name: Upload Artifact
-          uses: action/upload-artifact@v4
-          with:
-            name: java-build-artifact
-            path: target/*.jar
+      # 3. Cache Maven Dependencies
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-m2
+
+      # 4. Build Project
+      - name: Build with Maven
+        run: mvn -B clean install
+
+      # 5. Run Tests
+      - name: Run Tests
+        run: mvn test
+
+      # 6. Upload Artifacts
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-build-artifact
+          path: target/*.jar
